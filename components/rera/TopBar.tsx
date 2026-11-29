@@ -95,7 +95,7 @@ export const TopBar: React.FC<TopBarProps> = ({ shellProps, onOpenConsultation }
               alt="REALSPACE logo"
               width={220}
               height={36}
-              className="h-10 w-[132px] object-contain sm:w-[172px] lg:w-[184px]"
+              className="h-[44px] w-[145.2px] object-contain sm:w-[189.2px] lg:w-[202.4px]"
             />
           </Link>
 

@@ -106,19 +106,19 @@ export const Footer: React.FC<FooterProps> = ({ shellProps }) => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-[#2A2A2A]">
 
           {/* Col 1 — Logo */}
-          <div className="flex flex-col items-start gap-4">
+          <div className="flex flex-col items-start gap-4 md:gap-1">
             <Link href={reraPath('/')} aria-label={brokerName} className="inline-flex min-h-11 items-center">
               <Image
                 src={shellProps.footerLogoUrl || "/arnav/images/logo/rera-footer-logo-up.jpeg"}
                 alt={`${brokerName} RERA logo`}
                 width={240}
                 height={40}
-                className="h-auto w-[280px] max-w-full object-contain"
+                className="h-[44px] w-[145.2px] max-w-full object-contain sm:w-[189.2px] lg:w-[202.4px]"
                 priority={false}
               />
             </Link>
             {shellProps.reraRegistrationNo && (
-              <p className="mt-0 w-full max-w-[280px] text-center text-[12.65px] text-white/50 leading-relaxed md:mt-20">
+              <p className="mt-0 w-[145.2px] max-w-full text-center text-[12.65px] text-white/50 leading-relaxed sm:w-[189.2px] lg:w-[202.4px] md:mt-24">
                 MahaRERA Reg. No.{' '}
                 <span className="text-white/70">{shellProps.reraRegistrationNo}</span>
               </p>

@@ -117,7 +117,7 @@ export async function updateReraSettings(
     const retainedLogoIds = new Set([cleanNavbarLogoPublicId, cleanFooterLogoPublicId].filter(Boolean));
     const previousLogoIds = new Set([existing?.navbarLogoPublicId, existing?.footerLogoPublicId].filter(Boolean));
     for (const publicId of previousLogoIds) {
-      if (!retainedLogoIds.has(publicId)) await deleteCloudinaryAsset(publicId);
+      if (publicId && !retainedLogoIds.has(publicId)) await deleteCloudinaryAsset(publicId);
     }
 
     // Clean up old hero image if changed

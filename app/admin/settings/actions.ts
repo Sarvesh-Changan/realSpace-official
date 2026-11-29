@@ -59,7 +59,7 @@ export async function updateSiteSettings(
     const retainedLogoIds = new Set([cleanNavbarLogoPublicId, cleanFooterLogoPublicId].filter(Boolean));
     const previousLogoIds = new Set([existing?.navbarLogoPublicId, existing?.footerLogoPublicId, existing?.logoPublicId].filter(Boolean));
     for (const publicId of previousLogoIds) {
-      if (!retainedLogoIds.has(publicId)) await deleteCloudinaryAsset(publicId);
+      if (publicId && !retainedLogoIds.has(publicId)) await deleteCloudinaryAsset(publicId);
     }
 
     if (existing?.ownerPortraitPublicId && existing.ownerPortraitPublicId !== newPublicId) {

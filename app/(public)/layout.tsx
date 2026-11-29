@@ -28,7 +28,7 @@ export default async function PublicLayout({
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "name": companyName,
-    "image": `${baseUrl}/images/updated-realspace_logo.png`,
+    "image": siteSettings?.navbarLogoUrl || `${baseUrl}/images/updated-realspace_logo.png`,
     "telephone": phone,
     "email": email,
     "address": {
@@ -61,9 +61,9 @@ export default async function PublicLayout({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <Navbar />
+      <Navbar logoUrl={siteSettings?.navbarLogoUrl ?? undefined} />
       <main className="flex-1">{children}</main>
-      <Footer socialLinks={siteSettings?.socialLinks as any} />
+      <Footer socialLinks={siteSettings?.socialLinks as any} logoUrl={siteSettings?.footerLogoUrl ?? undefined} />
       <WhatsAppButton phoneNumber={siteSettings?.whatsapp || "9869211777"} />
     </div>
   );

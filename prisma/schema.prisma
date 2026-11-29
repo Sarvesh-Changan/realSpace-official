@@ -274,6 +274,10 @@ model SiteSettings {
   ownerPortraitUrl      String?
   ownerPortraitPublicId String?
   showOwnerPortrait     Boolean? @default(true)
+  navbarLogoUrl         String?
+  navbarLogoPublicId    String?
+  footerLogoUrl         String?
+  footerLogoPublicId    String?
   logoUrl               String?
   logoPublicId          String?
   faviconUrl            String?
@@ -500,6 +504,10 @@ enum ReraEnquirySource {
 model ReraSettings {
   id                   String   @id @default("singleton")
   brokerName           String   @default("")
+  navbarLogoUrl        String?
+  navbarLogoPublicId   String?
+  footerLogoUrl        String?
+  footerLogoPublicId   String?
   tagline              String?
   reraRegistrationNo   String? // shown publicly ONLY when non-empty
   reraRegisteredName   String?

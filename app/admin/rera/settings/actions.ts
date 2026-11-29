@@ -47,6 +47,10 @@ export async function updateReraSettings(
     facebook,
     youtube,
     linkedin,
+    navbarLogoUrl,
+    navbarLogoPublicId,
+    footerLogoUrl,
+    footerLogoPublicId,
     heroImageUrl,
     heroImagePublicId,
     heroSlides,
@@ -106,6 +110,16 @@ export async function updateReraSettings(
       where: { id: "singleton" },
     });
 
+    const cleanNavbarLogoUrl = navbarLogoUrl?.trim() || null;
+    const cleanNavbarLogoPublicId = navbarLogoPublicId?.trim() || null;
+    const cleanFooterLogoUrl = footerLogoUrl?.trim() || null;
+    const cleanFooterLogoPublicId = footerLogoPublicId?.trim() || null;
+    const retainedLogoIds = new Set([cleanNavbarLogoPublicId, cleanFooterLogoPublicId].filter(Boolean));
+    const previousLogoIds = new Set([existing?.navbarLogoPublicId, existing?.footerLogoPublicId].filter(Boolean));
+    for (const publicId of previousLogoIds) {
+      if (!retainedLogoIds.has(publicId)) await deleteCloudinaryAsset(publicId);
+    }
+
     // Clean up old hero image if changed
     if (
       existing?.heroImagePublicId &&
@@ -163,6 +177,10 @@ export async function updateReraSettings(
 
     const payload = {
       ...rest,
+      navbarLogoUrl: cleanNavbarLogoUrl,
+      navbarLogoPublicId: cleanNavbarLogoPublicId,
+      footerLogoUrl: cleanFooterLogoUrl,
+      footerLogoPublicId: cleanFooterLogoPublicId,
       heroImageUrl: cleanHeroUrl,
       heroImagePublicId: cleanHeroPublicId,
       heroSlidesJson: JSON.stringify(heroSlides.map((slide) => ({

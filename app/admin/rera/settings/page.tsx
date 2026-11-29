@@ -42,6 +42,10 @@ export default async function AdminReraSettingsPage() {
 
   const initialData: ReraSettingsInput = {
     brokerName: settings?.brokerName ?? "REALSPACE & Arnav Properties",
+    navbarLogoUrl: settings?.navbarLogoUrl ?? "",
+    navbarLogoPublicId: settings?.navbarLogoPublicId ?? "",
+    footerLogoUrl: settings?.footerLogoUrl ?? "",
+    footerLogoPublicId: settings?.footerLogoPublicId ?? "",
     tagline: settings?.tagline ?? "",
     reraRegistrationNo: settings?.reraRegistrationNo ?? "",
     reraRegisteredName: settings?.reraRegisteredName ?? "",

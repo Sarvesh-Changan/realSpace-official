@@ -22,6 +22,8 @@ export function ReraSettingsForm({
   initialData: ReraSettingsInput;
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploadingNavbarLogo, setIsUploadingNavbarLogo] = useState(false);
+  const [isUploadingFooterLogo, setIsUploadingFooterLogo] = useState(false);
   const [isUploadingAbout, setIsUploadingAbout] = useState(false);
   const [isUploadingServicesImage, setIsUploadingServicesImage] = useState(false);
   const [isUploadingFounder, setIsUploadingFounder] = useState(false);
@@ -53,6 +55,8 @@ export function ReraSettingsForm({
   });
 
   const reraRegistrationNo = watch("reraRegistrationNo");
+  const navbarLogoUrl = watch("navbarLogoUrl");
+  const footerLogoUrl = watch("footerLogoUrl");
   const heroSlideInterval = watch("heroSlideInterval");
   const founderImageUrl = watch("founderImageUrl");
   const aboutImageUrl = watch("aboutImageUrl");
@@ -96,6 +100,16 @@ export function ReraSettingsForm({
     fieldPublicId: FieldPath<ReraSettingsInput>,
     setLoading: (val: boolean) => void
   ) => {
+    if ((fieldUrl === "navbarLogoUrl" || fieldUrl === "footerLogoUrl") && !file.type.startsWith("image/")) {
+      setUploadError("Select an image file for the logo.");
+      return;
+    }
+
+    if ((fieldUrl === "navbarLogoUrl" || fieldUrl === "footerLogoUrl") && file.size > 10 * 1024 * 1024) {
+      setUploadError("Logo images must be 10MB or smaller.");
+      return;
+    }
+
     if (file.size > MAX_FILE_SIZE_BYTES) {
       const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
       setUploadError(
@@ -111,7 +125,7 @@ export function ReraSettingsForm({
       const signRes = await fetch("/api/cloudinary/sign", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ folder: "rera-general" }),
+        body: JSON.stringify({ folder: fieldUrl === "navbarLogoUrl" || fieldUrl === "footerLogoUrl" ? "rera-branding" : "rera-general" }),
       });
 
       if (!signRes.ok) {
@@ -231,6 +245,40 @@ export function ReraSettingsForm({
       )}
 
       <div className="grid grid-cols-1 gap-y-6 gap-x-8 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <h2 className="mb-2 border-b border-neutral-200 pb-2 text-lg font-semibold text-neutral-900">RERA Site Logos</h2>
+          <p className="mb-3 text-xs text-neutral-500">Set the RERA navbar and footer logos independently. Transparent PNG or SVG files work best.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {([
+              { slot: "navbar" as const, title: "Navbar Logo", url: navbarLogoUrl, fieldUrl: "navbarLogoUrl" as const, fieldId: "navbarLogoPublicId" as const, setUploading: setIsUploadingNavbarLogo, uploading: isUploadingNavbarLogo },
+              { slot: "footer" as const, title: "Footer Logo", url: footerLogoUrl, fieldUrl: "footerLogoUrl" as const, fieldId: "footerLogoPublicId" as const, setUploading: setIsUploadingFooterLogo, uploading: isUploadingFooterLogo },
+            ]).map(({ slot, title, url, fieldUrl, fieldId, setUploading, uploading }) => (
+              <div key={slot} className="space-y-3 rounded-md border border-neutral-200 p-4">
+                <h3 className="text-sm font-semibold text-neutral-800">{title}</h3>
+                {url && <div className="relative h-16 w-full overflow-hidden rounded border border-neutral-200 bg-neutral-50 p-2">
+                  <Image src={url} alt={`RERA ${title.toLowerCase()} preview`} fill sizes="(max-width: 640px) 100vw, 360px" className="object-contain" unoptimized={!url.includes("res.cloudinary.com")} />
+                </div>}
+                <div className="flex flex-wrap gap-2">
+                  <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md bg-neutral-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-neutral-800">
+                    {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                    {uploading ? "Uploading..." : url ? "Replace" : "Upload"}
+                    <input type="file" accept="image/*" onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      if (file) void handleFileUpload(file, fieldUrl, fieldId, setUploading);
+                    }} disabled={uploading || isSubmitting} className="sr-only" />
+                  </label>
+                  {url && <button type="button" onClick={() => { setValue(fieldUrl, "", { shouldDirty: true }); setValue(fieldId, "", { shouldDirty: true }); }} disabled={uploading || isSubmitting} className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-red-200 bg-white px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"><Trash2 className="h-4 w-4" />Remove</button>}
+                </div>
+              </div>
+            ))}
+          </div>
+          <input type="hidden" {...register("navbarLogoUrl")} />
+          <input type="hidden" {...register("navbarLogoPublicId")} />
+          <input type="hidden" {...register("footerLogoUrl")} />
+          <input type="hidden" {...register("footerLogoPublicId")} />
+        </div>
+
         {/* Section: Business Details */}
         <div className="sm:col-span-2">
           <h2 className="text-lg font-semibold text-neutral-900 border-b border-neutral-200 pb-2 mb-4">
@@ -1116,7 +1164,7 @@ export function ReraSettingsForm({
       <div className="pt-6 border-t border-neutral-200 flex justify-end">
         <button
           type="submit"
-          disabled={isSubmitting || isUploadingAbout || isUploadingServicesImage || isUploadingFounder || uploadingBhk !== null}
+          disabled={isSubmitting || isUploadingNavbarLogo || isUploadingFooterLogo || isUploadingAbout || isUploadingServicesImage || isUploadingFounder || uploadingBhk !== null}
           className="w-full sm:w-auto px-6 py-3 min-h-[44px] bg-neutral-900 text-white font-medium text-sm rounded-md hover:bg-neutral-800 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
         >
           {isSubmitting ? "Saving RERA Settings..." : "Save RERA Settings"}

@@ -10,6 +10,8 @@ import { updateSiteSettings } from "../actions";
 
 export function SiteSettingsForm({ initialData }: { initialData: SiteSettingsInput }) {
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isUploadingNavbarLogo, setIsUploadingNavbarLogo] = useState(false);
+    const [isUploadingFooterLogo, setIsUploadingFooterLogo] = useState(false);
     const [isUploadingPortrait, setIsUploadingPortrait] = useState(false);
     const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
 
@@ -18,6 +20,8 @@ export function SiteSettingsForm({ initialData }: { initialData: SiteSettingsInp
         defaultValues: initialData,
     });
 
+    const currentNavbarLogoUrl = watch("navbarLogoUrl");
+    const currentFooterLogoUrl = watch("footerLogoUrl");
     const currentPortraitUrl = watch("ownerPortraitUrl");
 
     const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100MB limit
@@ -84,6 +88,70 @@ export function SiteSettingsForm({ initialData }: { initialData: SiteSettingsInp
         }
     };
 
+    const handleLogoFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, slot: "navbar" | "footer") => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+        if (!file.type.startsWith("image/")) {
+            setMessage({ type: "error", text: "Select an image file for the logo." });
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            setMessage({ type: "error", text: "Logo images must be 10MB or smaller." });
+            return;
+        }
+
+        const setUploading = slot === "navbar" ? setIsUploadingNavbarLogo : setIsUploadingFooterLogo;
+        setUploading(true);
+        setMessage(null);
+        try {
+            const signRes = await fetch("/api/cloudinary/sign", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ folder: "realspace-branding" }),
+            });
+            if (!signRes.ok) {
+                const errJson = await signRes.json().catch(() => ({}));
+                throw new Error(errJson.error || "Failed to get upload signature.");
+            }
+            const { signature, timestamp, folder, cloudName, apiKey } = await signRes.json();
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("api_key", apiKey || process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY || "");
+            formData.append("timestamp", timestamp.toString());
+            formData.append("signature", signature);
+            formData.append("folder", folder);
+            const targetCloud = cloudName || process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dipeupebc";
+            const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${targetCloud}/image/upload`, { method: "POST", body: formData });
+            if (!uploadRes.ok) {
+                const uploadErr = await uploadRes.json().catch(() => ({}));
+                throw new Error(uploadErr.error?.message || "Cloudinary upload failed.");
+            }
+            const uploadData = await uploadRes.json();
+            if (slot === "navbar") {
+                setValue("navbarLogoUrl", uploadData.secure_url || uploadData.url, { shouldDirty: true });
+                setValue("navbarLogoPublicId", uploadData.public_id, { shouldDirty: true });
+            } else {
+                setValue("footerLogoUrl", uploadData.secure_url || uploadData.url, { shouldDirty: true });
+                setValue("footerLogoPublicId", uploadData.public_id, { shouldDirty: true });
+            }
+        } catch (err: any) {
+            setMessage({ type: "error", text: err.message || "Failed to upload logo." });
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    const handleRemoveLogo = (slot: "navbar" | "footer") => {
+        if (slot === "navbar") {
+            setValue("navbarLogoUrl", "", { shouldDirty: true });
+            setValue("navbarLogoPublicId", "", { shouldDirty: true });
+        } else {
+            setValue("footerLogoUrl", "", { shouldDirty: true });
+            setValue("footerLogoPublicId", "", { shouldDirty: true });
+        }
+    };
+
     const handleRemovePortrait = () => {
         setValue("ownerPortraitUrl", "");
         setValue("ownerPortraitPublicId", "");
@@ -113,6 +181,36 @@ export function SiteSettingsForm({ initialData }: { initialData: SiteSettingsInp
             )}
 
             <div className="grid grid-cols-1 gap-y-6 gap-x-8 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                    <h2 className="text-lg font-semibold text-neutral-900 border-b border-neutral-200 pb-2 mb-4">Site Logos</h2>
+                    <p className="mb-3 text-xs text-neutral-500">Set the main website navbar and footer logos independently. Transparent PNG or SVG files work best.</p>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        {([
+                            { slot: "navbar" as const, title: "Navbar Logo", url: currentNavbarLogoUrl, uploading: isUploadingNavbarLogo },
+                            { slot: "footer" as const, title: "Footer Logo", url: currentFooterLogoUrl, uploading: isUploadingFooterLogo },
+                        ]).map(({ slot, title, url, uploading }) => (
+                            <div key={slot} className="space-y-3 rounded-md border border-neutral-200 p-4">
+                                <h3 className="text-sm font-semibold text-neutral-800">{title}</h3>
+                                {url && <div className="relative h-16 w-full overflow-hidden rounded border border-neutral-200 bg-neutral-50 p-2">
+                                    <Image src={url} alt={`${title} preview`} fill sizes="(max-width: 640px) 100vw, 360px" className="object-contain" unoptimized={!url.includes("res.cloudinary.com")} />
+                                </div>}
+                                <div className="flex flex-wrap gap-2">
+                                    <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md bg-neutral-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-neutral-800">
+                                        {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                                        {uploading ? "Uploading..." : url ? "Replace" : "Upload"}
+                                        <input type="file" accept="image/*" onChange={(event) => void handleLogoFileUpload(event, slot)} disabled={uploading || isSubmitting} className="sr-only" />
+                                    </label>
+                                    {url && <button type="button" onClick={() => handleRemoveLogo(slot)} disabled={uploading || isSubmitting} className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-red-200 bg-white px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"><Trash2 className="h-4 w-4" />Remove</button>}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <input type="hidden" {...register("navbarLogoUrl")} />
+                    <input type="hidden" {...register("navbarLogoPublicId")} />
+                    <input type="hidden" {...register("footerLogoUrl")} />
+                    <input type="hidden" {...register("footerLogoPublicId")} />
+                </div>
+
                 <div className="sm:col-span-2">
                     <h2 className="text-lg font-semibold text-neutral-900 border-b border-neutral-200 pb-2 mb-4">Company Details</h2>
                 </div>
@@ -268,7 +366,7 @@ export function SiteSettingsForm({ initialData }: { initialData: SiteSettingsInp
             <div className="pt-6 border-t border-neutral-200">
                 <button
                     type="submit"
-                    disabled={isSubmitting || isUploadingPortrait}
+                    disabled={isSubmitting || isUploadingPortrait || isUploadingNavbarLogo || isUploadingFooterLogo}
                     className="w-full sm:w-auto px-6 py-3 min-h-[44px] bg-red-600 text-white font-medium text-sm rounded-md hover:bg-red-500 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                     {isSubmitting ? "Saving..." : "Save Changes"}

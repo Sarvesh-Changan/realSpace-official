@@ -30,6 +30,8 @@ async function fetchShellProps(): Promise<ReraShellProps> {
     if (!settings) {
       return {
         brokerName: '',
+        navbarLogoUrl: null,
+        footerLogoUrl: null,
         tagline: null,
         reraRegistrationNo: null,
         phone: null,
@@ -57,6 +59,8 @@ async function fetchShellProps(): Promise<ReraShellProps> {
 
     return {
       brokerName: settings.brokerName ?? '',
+      navbarLogoUrl: settings.navbarLogoUrl ?? null,
+      footerLogoUrl: settings.footerLogoUrl ?? null,
       tagline: settings.tagline ?? null,
       reraRegistrationNo:
         settings.reraRegistrationNo && settings.reraRegistrationNo.trim() !== ''
@@ -75,6 +79,8 @@ async function fetchShellProps(): Promise<ReraShellProps> {
     // DB unreachable during build / cold start — return empty shell
     return {
       brokerName: '',
+      navbarLogoUrl: null,
+      footerLogoUrl: null,
       tagline: null,
       reraRegistrationNo: null,
       phone: null,

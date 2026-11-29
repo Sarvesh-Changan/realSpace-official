@@ -340,7 +340,7 @@ export default async function HomePage() {
           <div className="relative mb-10 flex flex-col items-center gap-5 text-center">
             <h2 id="rera-home-services-title" className="font-sans text-3xl font-semibold uppercase tracking-wide text-[#111827] sm:text-4xl">Our Services</h2>
             <p className="max-w-3xl text-sm leading-6 text-[#5D6D80] sm:text-base">
-              REALSPACE is a reliable property dealer in Thane and Mumbai. We assist our clients in buying, selling, and renting residential and commercial properties across both cities.
+              REALSPACE is a reliable property dealer in THANE-MUMBAI-NAVI MUMBAI & MAHARASHTRA. We assist our clients in buying, selling, and renting residential and commercial properties across both cities.
             </p>
             <div aria-hidden="true" className="relative h-px w-32 bg-[#D5DCE5]">
               <span className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#D5DCE5] bg-white" />

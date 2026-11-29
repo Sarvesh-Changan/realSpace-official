@@ -171,6 +171,8 @@ export interface ReraBranchProps {
 
 export interface ReraShellProps {
   brokerName: string;
+  navbarLogoUrl?: string | null;
+  footerLogoUrl?: string | null;
   tagline: string | null;
   reraRegistrationNo: string | null; // shown ONLY when non-empty string
   phone: string | null;

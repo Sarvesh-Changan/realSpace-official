@@ -45,6 +45,7 @@ export async function POST(request: Request) {
       "realspace-offers",
       "offers",
       "realspace-certifications",
+      "realspace-branding",
       "certifications",
       "testimonials",
       "realspace-events",
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
       "rera-properties",
       "rera-gallery",
       "rera-general",
+      "rera-branding",
     ];
     const requestedFolder = body.folder;
     const folder = allowedFolders.includes(requestedFolder)

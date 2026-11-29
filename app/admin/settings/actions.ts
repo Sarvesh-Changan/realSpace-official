@@ -45,12 +45,22 @@ export async function updateSiteSettings(
     return { success: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
   }
 
-  const { instagram, facebook, youtube, linkedin, ownerPortraitUrl, ownerPortraitPublicId, showOwnerPortrait, ...core } = parsed.data;
+  const { instagram, facebook, youtube, linkedin, navbarLogoUrl, navbarLogoPublicId, footerLogoUrl, footerLogoPublicId, ownerPortraitUrl, ownerPortraitPublicId, showOwnerPortrait, ...core } = parsed.data;
 
   try {
     const existing = await prisma.siteSettings.findUnique({ where: { id: "singleton" } });
+    const cleanNavbarLogoPublicId = navbarLogoPublicId?.trim() || null;
+    const cleanNavbarLogoUrl = navbarLogoUrl?.trim() || null;
+    const cleanFooterLogoPublicId = footerLogoPublicId?.trim() || null;
+    const cleanFooterLogoUrl = footerLogoUrl?.trim() || null;
     const newPublicId = ownerPortraitPublicId && ownerPortraitPublicId.trim() !== "" ? ownerPortraitPublicId.trim() : null;
     const newUrl = ownerPortraitUrl && ownerPortraitUrl.trim() !== "" ? ownerPortraitUrl.trim() : null;
+
+    const retainedLogoIds = new Set([cleanNavbarLogoPublicId, cleanFooterLogoPublicId].filter(Boolean));
+    const previousLogoIds = new Set([existing?.navbarLogoPublicId, existing?.footerLogoPublicId, existing?.logoPublicId].filter(Boolean));
+    for (const publicId of previousLogoIds) {
+      if (!retainedLogoIds.has(publicId)) await deleteCloudinaryAsset(publicId);
+    }
 
     if (existing?.ownerPortraitPublicId && existing.ownerPortraitPublicId !== newPublicId) {
       await deleteCloudinaryAsset(existing.ownerPortraitPublicId);
@@ -60,6 +70,12 @@ export async function updateSiteSettings(
       where: { id: "singleton" },
       update: {
         ...core,
+        navbarLogoUrl: cleanNavbarLogoUrl,
+        navbarLogoPublicId: cleanNavbarLogoPublicId,
+        footerLogoUrl: cleanFooterLogoUrl,
+        footerLogoPublicId: cleanFooterLogoPublicId,
+        logoUrl: null,
+        logoPublicId: null,
         ownerPortraitUrl: newUrl,
         ownerPortraitPublicId: newPublicId,
         showOwnerPortrait: showOwnerPortrait ?? true,
@@ -68,6 +84,12 @@ export async function updateSiteSettings(
       create: {
         id: "singleton",
         ...core,
+        navbarLogoUrl: cleanNavbarLogoUrl,
+        navbarLogoPublicId: cleanNavbarLogoPublicId,
+        footerLogoUrl: cleanFooterLogoUrl,
+        footerLogoPublicId: cleanFooterLogoPublicId,
+        logoUrl: null,
+        logoPublicId: null,
         ownerPortraitUrl: newUrl,
         ownerPortraitPublicId: newPublicId,
         showOwnerPortrait: showOwnerPortrait ?? true,
@@ -83,6 +105,7 @@ export async function updateSiteSettings(
   revalidatePath("/");
   revalidatePath("/about");
   revalidatePath("/contact");
+  revalidatePath("/rera", "layout");
 
   return { success: true };
 }

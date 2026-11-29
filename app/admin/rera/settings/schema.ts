@@ -20,6 +20,10 @@ const optionalNonNegativeInt = z
 export const reraSettingsSchema = z.object({
   // Business details
   brokerName: z.string().trim().min(1, "Broker / company name is required").max(200),
+  navbarLogoUrl: z.string().trim().optional().or(z.literal("")).nullable(),
+  navbarLogoPublicId: z.string().trim().optional().or(z.literal("")).nullable(),
+  footerLogoUrl: z.string().trim().optional().or(z.literal("")).nullable(),
+  footerLogoPublicId: z.string().trim().optional().or(z.literal("")).nullable(),
   tagline: z.string().trim().max(500).optional().or(z.literal("")),
   // RERA registration
   reraRegistrationNo: z.string().trim().max(100).optional().or(z.literal("")),

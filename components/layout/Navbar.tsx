@@ -10,12 +10,14 @@ import { useIdleAttention } from "@/hooks/useIdleAttention";
 
 export interface NavbarProps {
   logoText?: string;
+  logoUrl?: string;
   isMobileMenuOpen?: boolean;
   onToggleMobileMenu?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   logoText = "REALSPACE",
+  logoUrl,
   isMobileMenuOpen: controlledIsOpen,
   onToggleMobileMenu: controlledOnToggle,
 }) => {
@@ -70,7 +72,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex-shrink-0">
             <Link href="/" className="flex items-center group">
               <Image
-                src="/images/updated-realspace_logo.png"
+                src={logoUrl || "/images/updated-realspace_logo.png"}
                 alt={`${logoText} logo`}
                 width={300}
                 height={60}

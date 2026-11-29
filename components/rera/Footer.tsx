@@ -109,7 +109,7 @@ export const Footer: React.FC<FooterProps> = ({ shellProps }) => {
           <div className="flex flex-col items-start gap-4">
             <Link href={reraPath('/')} aria-label={brokerName} className="inline-flex min-h-11 items-center">
               <Image
-                src="/arnav/images/logo/rera-footer-logo.jpeg"
+                src={shellProps.footerLogoUrl || "/arnav/images/logo/rera-footer-logo-up.jpeg"}
                 alt={`${brokerName} RERA logo`}
                 width={240}
                 height={40}
@@ -118,7 +118,7 @@ export const Footer: React.FC<FooterProps> = ({ shellProps }) => {
               />
             </Link>
             {shellProps.reraRegistrationNo && (
-              <p className="w-full max-w-[280px] text-center text-[11px] text-white/50 leading-relaxed">
+              <p className="mt-0 w-full max-w-[280px] text-center text-[12.65px] text-white/50 leading-relaxed md:mt-20">
                 MahaRERA Reg. No.{' '}
                 <span className="text-white/70">{shellProps.reraRegistrationNo}</span>
               </p>

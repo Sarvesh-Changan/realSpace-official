@@ -91,7 +91,7 @@ export const TopBar: React.FC<TopBarProps> = ({ shellProps, onOpenConsultation }
             className="flex min-h-11 min-w-0 items-center whitespace-nowrap shrink-0 focus:outline-none"
           >
             <Image
-              src="/arnav/images/logo/rera-logo.png"
+              src={shellProps.navbarLogoUrl || "/arnav/images/logo/rera-logo.png"}
               alt="REALSPACE logo"
               width={220}
               height={36}

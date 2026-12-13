@@ -28,5 +28,22 @@ export const updateEnquirySchema = z.object({
   notes: z.string().nullable().optional(),
 });
 
+export const updateEnquiryContactSchema = z.object({
+  id: z.string().min(1, "Enquiry ID is required"),
+  phone: z
+    .string()
+    .trim()
+    .min(1, "Phone number is required")
+    .max(30, "Phone number is too long")
+    .refine((phone) => {
+      const digits = phone.replace(/\D/g, "");
+      return /^[+\d\s().-]+$/.test(phone) && digits.length >= 8 && digits.length <= 15;
+    }, "Enter a valid phone number"),
+  email: z.preprocess(
+    (email) => (typeof email === "string" ? email.trim() : email),
+    z.union([z.string().email("Enter a valid email address"), z.literal("")])
+  ),
+});
+
 export type UpdateEnquiryInput = z.infer<typeof updateEnquirySchema>;
 

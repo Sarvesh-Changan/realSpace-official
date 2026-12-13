@@ -3,7 +3,7 @@
 import React, { useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowLeft, Save, Calculator, Mail, MessageCircle, AlertCircle, CheckCircle2 } from "lucide-react";
-import { updateLeadStatus, updateLeadNotes } from "../actions";
+import { updateLeadStatus, updateLeadNotes, updateLeadContact } from "../actions";
 import type { LeadSource, LeadStatus } from "@prisma/client";
 
 export type LeadDetailData = {
@@ -26,8 +26,11 @@ export type LeadDetailData = {
 export function LeadDetailClient({ lead }: { lead: LeadDetailData }) {
   const [status, setStatus] = useState<LeadStatus>(lead.status);
   const [notes, setNotes] = useState(lead.notes || "");
+  const [phone, setPhone] = useState(lead.phone);
+  const [email, setEmail] = useState(lead.email || "");
   const [isUpdatingStatus, startStatusTransition] = useTransition();
   const [isSavingNotes, setIsSavingNotes] = useState(false);
+  const [isSavingContact, setIsSavingContact] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   const handleStatusChange = async (newStatus: LeadStatus) => {
@@ -60,6 +63,25 @@ export function LeadDetailClient({ lead }: { lead: LeadDetailData }) {
       setFeedback({ type: "error", message: "An error occurred while saving notes." });
     } finally {
       setIsSavingNotes(false);
+    }
+  };
+
+  const handleSaveContact = async () => {
+    setIsSavingContact(true);
+    setFeedback(null);
+
+    try {
+      const res = await updateLeadContact(lead.id, phone, email);
+      if (!res.success) {
+        setFeedback({ type: "error", message: res.error || "Failed to save contact information." });
+      } else {
+        setFeedback({ type: "success", message: "Phone number and email updated successfully." });
+      }
+    } catch (err) {
+      console.error(err);
+      setFeedback({ type: "error", message: "An error occurred while saving contact information." });
+    } finally {
+      setIsSavingContact(false);
     }
   };
 
@@ -311,16 +333,34 @@ export function LeadDetailClient({ lead }: { lead: LeadDetailData }) {
                   <span className="block text-neutral-500 text-xs">Name</span>
                   <span className="font-medium text-neutral-900">{lead.name}</span>
                 </div>
-                <div>
-                  <span className="block text-neutral-500 text-xs">Phone</span>
-                  <span className="font-medium text-neutral-900">{lead.phone}</span>
-                </div>
-                {lead.email && (
-                  <div>
-                    <span className="block text-neutral-500 text-xs">Email</span>
-                    <span className="font-medium text-neutral-900">{lead.email}</span>
-                  </div>
-                )}
+                <label className="block">
+                  <span className="block text-neutral-500 text-xs mb-1">Phone</span>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    autoComplete="tel"
+                    className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+                  />
+                </label>
+                <label className="block">
+                  <span className="block text-neutral-500 text-xs mb-1">Email (optional)</span>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="email"
+                    className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={handleSaveContact}
+                  disabled={isSavingContact}
+                  className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-50"
+                >
+                  <Save className="h-4 w-4" /> {isSavingContact ? "Saving..." : "Save Contact Info"}
+                </button>
                 {lead.location && (
                   <div>
                     <span className="block text-neutral-500 text-xs">Location</span>

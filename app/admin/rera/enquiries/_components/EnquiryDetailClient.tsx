@@ -7,8 +7,7 @@ import {
   ArrowLeft,
   Building2,
   Calendar,
-  Phone,
-  Mail,
+  Save,
   MapPin,
   ExternalLink,
   Loader2,
@@ -16,7 +15,7 @@ import {
   AlertTriangle,
   FileText,
 } from "lucide-react";
-import { updateEnquiry } from "../actions";
+import { updateEnquiry, updateEnquiryContact } from "../actions";
 import type { LeadStatus } from "@prisma/client";
 
 export interface EnquiryDetailData {
@@ -63,9 +62,35 @@ export function EnquiryDetailClient({ enquiry }: { enquiry: EnquiryDetailData })
   const router = useRouter();
   const [status, setStatus] = useState<LeadStatus>(enquiry.status);
   const [notes, setNotes] = useState<string>(enquiry.notes || "");
+  const [phone, setPhone] = useState(enquiry.phone);
+  const [email, setEmail] = useState(enquiry.email || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSavingContact, setIsSavingContact] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [contactError, setContactError] = useState<string | null>(null);
+  const [contactSaveSuccess, setContactSaveSuccess] = useState(false);
+
+  const handleSaveContact = async () => {
+    setIsSavingContact(true);
+    setContactError(null);
+    setContactSaveSuccess(false);
+
+    try {
+      const res = await updateEnquiryContact(enquiry.id, phone, email);
+      if (res.success) {
+        setContactSaveSuccess(true);
+        router.refresh();
+        setTimeout(() => setContactSaveSuccess(false), 3000);
+      } else {
+        setContactError(res.error || "Failed to update contact information.");
+      }
+    } catch {
+      setContactError("An error occurred while saving contact information.");
+    } finally {
+      setIsSavingContact(false);
+    }
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -128,7 +153,7 @@ export function EnquiryDetailClient({ enquiry }: { enquiry: EnquiryDetailData })
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Left Column: Read-Only Client & Enquiry Overview */}
+        {/* Left Column: Client & Enquiry Overview */}
         <div className="md:col-span-2 space-y-6">
           {/* Client Contact Info Box */}
           <div className="bg-white p-6 rounded-lg border border-neutral-200 shadow-xs space-y-4">
@@ -143,35 +168,27 @@ export function EnquiryDetailClient({ enquiry }: { enquiry: EnquiryDetailData })
                 </p>
               </div>
 
-              <div>
-                <span className="text-xs font-medium text-neutral-500">Phone</span>
-                <p className="font-semibold text-neutral-900 mt-0.5">
-                  <a
-                    href={`tel:${enquiry.phone}`}
-                    className="inline-flex items-center gap-1.5 text-neutral-900 hover:text-blue-600 font-mono"
-                  >
-                    <Phone className="w-3.5 h-3.5 text-neutral-400" />
-                    {enquiry.phone}
-                  </a>
-                </p>
-              </div>
+              <label>
+                <span className="text-xs font-medium text-neutral-500">Mobile Number</span>
+                <input
+                  type="tel"
+                  autoComplete="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm font-mono focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+                />
+              </label>
 
-              <div>
-                <span className="text-xs font-medium text-neutral-500">Email</span>
-                <p className="font-semibold text-neutral-900 mt-0.5">
-                  {enquiry.email ? (
-                    <a
-                      href={`mailto:${enquiry.email}`}
-                      className="inline-flex items-center gap-1.5 text-neutral-900 hover:text-blue-600"
-                    >
-                      <Mail className="w-3.5 h-3.5 text-neutral-400" />
-                      {enquiry.email}
-                    </a>
-                  ) : (
-                    <span className="text-neutral-400 font-normal">Not provided</span>
-                  )}
-                </p>
-              </div>
+              <label>
+                <span className="text-xs font-medium text-neutral-500">Email (optional)</span>
+                <input
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+                />
+              </label>
 
               <div>
                 <span className="text-xs font-medium text-neutral-500">Source</span>
@@ -179,6 +196,19 @@ export function EnquiryDetailClient({ enquiry }: { enquiry: EnquiryDetailData })
                   {SOURCE_NAMES[enquiry.source] || enquiry.source}
                 </p>
               </div>
+            </div>
+            <div className="flex flex-col items-start gap-2 border-t border-neutral-100 pt-4">
+              <button
+                type="button"
+                onClick={handleSaveContact}
+                disabled={isSavingContact}
+                className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+              >
+                <Save className="h-4 w-4" />
+                {isSavingContact ? "Saving..." : "Save Contact Information"}
+              </button>
+              {contactError && <p role="alert" className="text-sm text-red-700">{contactError}</p>}
+              {contactSaveSuccess && <p role="status" className="text-sm text-green-700">Contact information updated successfully.</p>}
             </div>
           </div>
 

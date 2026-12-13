@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "../ui/Button";
+import { BrandLogoImage } from "./BrandLogoImage";
 import { useIdleAttention } from "@/hooks/useIdleAttention";
 
 export interface NavbarProps {
@@ -71,8 +71,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Logo */}
           <div className="flex-shrink-0">
             <Link href="/" className="flex items-center group">
-              <Image
+              <BrandLogoImage
                 src={logoUrl || "/images/updated-realspace_logo.png"}
+                fallbackSrc="/images/updated-realspace_logo.png"
                 alt={`${logoText} logo`}
                 width={300}
                 height={60}

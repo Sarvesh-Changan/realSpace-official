@@ -1,7 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import prisma from "@/lib/prisma";
+import { BrandLogoImage } from "./BrandLogoImage";
 
 // Updated SVG Brand Icons matching exact official designs & color schemes
 const BrandInstagramIcon: React.FC<{ className?: string }> = ({ className = "w-6 h-6" }) => (
@@ -154,8 +154,9 @@ export async function Footer({ socialLinks: propSocialLinks, logoUrl }: FooterPr
           {/* Company Info / Enlarged Logo */}
           <div className="flex items-center justify-center sm:justify-start">
             <Link href="/" className="flex w-fit">
-              <Image
+              <BrandLogoImage
                 src={logoUrl || "/images/updated-realspace_logo.png"}
+                fallbackSrc="/images/updated-realspace_logo.png"
                 alt="REALSPACE logo"
                 width={400}
                 height={150}

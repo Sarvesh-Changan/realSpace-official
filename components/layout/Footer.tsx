@@ -99,9 +99,10 @@ export interface FooterProps {
   socialLinks?: SocialLinks | null;
   logoUrl?: string;
   email?: string | null;
+  phone?: string | null;
 }
 
-export async function Footer({ socialLinks: propSocialLinks, logoUrl, email }: FooterProps = {}) {
+export async function Footer({ socialLinks: propSocialLinks, logoUrl, email, phone }: FooterProps = {}) {
   let socialLinks = propSocialLinks;
 
   if (socialLinks === undefined) {
@@ -122,6 +123,7 @@ export async function Footer({ socialLinks: propSocialLinks, logoUrl, email }: F
   const youtube = socialLinks?.youtube?.trim();
   const linkedin = (socialLinks?.linkedin || socialLinks?.linkedinUrl)?.trim();
   const contactEmail = email?.trim() || "realspace.org@gmail.com";
+  const contactPhone = phone?.trim() || "+91 98692 11777";
 
   const socialPlatforms = [
     {
@@ -223,7 +225,9 @@ export async function Footer({ socialLinks: propSocialLinks, logoUrl, email }: F
                     <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-2.896-1.596-5.25-3.95-6.847-6.847l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
                   </svg>
                 </div>
-                <span className="text-neutral-300 font-medium">+91 98692 11777</span>
+                <a href={`tel:${contactPhone}`} className="text-neutral-300 font-medium hover:text-brand-yellow">
+                  {contactPhone}
+                </a>
               </li>
               <li className="flex items-center justify-center gap-3 sm:justify-start">
                 <div className="p-2 rounded-lg bg-white/5 border border-white/10 text-brand-red shrink-0">

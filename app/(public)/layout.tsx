@@ -67,6 +67,7 @@ export default async function PublicLayout({
         socialLinks={siteSettings?.socialLinks as any}
         logoUrl={siteSettings?.footerLogoUrl ?? undefined}
         email={siteSettings?.email}
+        phone={siteSettings?.phone}
       />
       <WhatsAppButton phoneNumber={siteSettings?.whatsapp || "9869211777"} />
     </div>

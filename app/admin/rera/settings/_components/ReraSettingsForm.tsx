@@ -256,7 +256,19 @@ export function ReraSettingsForm({
               <div key={slot} className="space-y-3 rounded-md border border-neutral-200 p-4">
                 <h3 className="text-sm font-semibold text-neutral-800">{title}</h3>
                 {url && <div className="relative h-16 w-full overflow-hidden rounded border border-neutral-200 bg-neutral-50 p-2">
-                  <Image src={url} alt={`RERA ${title.toLowerCase()} preview`} fill sizes="(max-width: 640px) 100vw, 360px" className="object-contain" unoptimized={!url.includes("res.cloudinary.com")} />
+                  <Image
+                    src={url}
+                    alt={`RERA ${title.toLowerCase()} preview`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, 360px"
+                    className="object-contain"
+                    unoptimized
+                    onError={(event) => {
+                      event.currentTarget.src = slot === "navbar"
+                        ? "/arnav/images/logo/rera-logo.png"
+                        : "/arnav/images/logo/rera-footer-logo-up.jpeg";
+                    }}
+                  />
                 </div>}
                 <div className="flex flex-wrap gap-2">
                   <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md bg-neutral-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-neutral-800">

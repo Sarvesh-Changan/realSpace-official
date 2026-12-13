@@ -113,6 +113,10 @@ export const Footer: React.FC<FooterProps> = ({ shellProps }) => {
                 alt={`${brokerName} RERA logo`}
                 width={240}
                 height={40}
+                unoptimized
+                onError={(event) => {
+                  event.currentTarget.src = "/arnav/images/logo/rera-footer-logo-up.jpeg";
+                }}
                 className="h-[44px] w-[145.2px] max-w-full object-contain sm:w-[189.2px] lg:w-[202.4px]"
                 priority={false}
               />

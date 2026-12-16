@@ -614,7 +614,17 @@ export function ReraSettingsForm({
                       {imageUrl ? (
                         <div className="space-y-3">
                           <div className="relative h-32 w-full overflow-hidden rounded border border-neutral-200 bg-neutral-100">
-                            <Image src={imageUrl} alt={`Hero slide ${index + 1} preview`} fill sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" unoptimized={!imageUrl.includes("res.cloudinary.com")} />
+                            <Image
+                              src={imageUrl}
+                              alt={`Hero slide ${index + 1} preview`}
+                              fill
+                              sizes="(max-width: 640px) 100vw, 50vw"
+                              className="object-cover"
+                              unoptimized
+                              onError={(event) => {
+                                event.currentTarget.src = "/arnav/images/slider/slide3.jpg";
+                              }}
+                            />
                           </div>
                           <button type="button" onClick={() => {
                             (setValue as unknown as (path: FieldPath<ReraSettingsInput>, value: string, options?: { shouldDirty?: boolean }) => void)(imagePath, "", { shouldDirty: true });

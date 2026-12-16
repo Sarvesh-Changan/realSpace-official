@@ -30,6 +30,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   heroSlides = [],
   heroSlideInterval = 8,
 }) => {
+  const fallbackHeroImage = '/arnav/images/slider/slide3.jpg';
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [touchPaused, setTouchPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
@@ -100,6 +101,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             sizes="100vw"
             className="animate-hero-background object-cover object-center"
             referrerPolicy="no-referrer"
+            unoptimized
+            onError={(event) => {
+              if (event.currentTarget.src !== new URL(fallbackHeroImage, window.location.href).href) {
+                event.currentTarget.src = fallbackHeroImage;
+              }
+            }}
           />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-[#1C1C1C] via-[#242424] to-[#141414]" />

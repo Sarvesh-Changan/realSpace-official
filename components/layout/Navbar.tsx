@@ -75,12 +75,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 src={logoUrl || "/images/updated-realspace_logo.png"}
                 fallbackSrc="/images/updated-realspace_logo.png"
                 alt={`${logoText} logo`}
-                width={300}
-                height={60}
-                sizes="(max-width: 640px) 160px, 180px"
-                className={`w-auto transition-all duration-300 ${isScrolled ? "h-12 sm:h-14" : "h-14 sm:h-16"
-                  }`}
-                style={{ width: "auto" }}
+                width={202}
+                height={44}
+                sizes="(max-width: 640px) 145px, (max-width: 1024px) 189px, 202px"
+                className="h-[44px] w-[145.2px] shrink-0 object-contain transition-all duration-300 sm:w-[189.2px] lg:w-[202.4px]"
                 priority
               />
             </Link>

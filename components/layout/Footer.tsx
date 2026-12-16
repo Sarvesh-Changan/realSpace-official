@@ -153,30 +153,29 @@ export async function Footer({ socialLinks: propSocialLinks, logoUrl, email, pho
       <div className="absolute inset-0 bg-[url('/arnav/images/footer-bg-map.png')] bg-auto bg-center bg-no-repeat" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 lg:gap-12 items-start justify-between">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-12 items-start justify-between">
 
           {/* Company Info / Enlarged Logo */}
-          <div className="flex items-center justify-center sm:justify-start">
+          <div className="flex items-center justify-center md:justify-start">
             <Link href="/" className="flex w-fit">
               <BrandLogoImage
                 src={logoUrl || "/images/updated-realspace_logo.png"}
                 fallbackSrc="/images/updated-realspace_logo.png"
                 alt="REALSPACE logo"
-                width={400}
-                height={150}
-                sizes="(max-width: 640px) 180px, 240px"
-                className="h-24 sm:h-28 lg:h-32 w-auto filter brightness-110 object-contain"
-                style={{ width: "auto" }}
+                width={202}
+                height={44}
+                sizes="(max-width: 640px) 145px, (max-width: 1024px) 189px, 202px"
+                className="h-[44px] w-[145.2px] max-w-full shrink-0 object-fill filter brightness-110 sm:w-[189.2px] lg:w-[202.4px]"
               />
             </Link>
           </div>
 
           {/* Quick Links */}
-          <div className="text-center sm:text-left">
+          <div className="text-center md:text-left">
             <h4 className="mb-4 text-xs font-bold uppercase tracking-widest text-brand-yellow">
               Quick Links
             </h4>
-            <ul className="grid grid-cols-2 gap-y-2.5 gap-x-4 max-w-xs mx-auto sm:mx-0">
+            <ul className="grid grid-cols-2 gap-y-2.5 gap-x-4 max-w-xs mx-auto md:mx-0">
               {[
                 { name: "Home", href: "/" },
                 { name: "Projects", href: "/projects" },
@@ -201,11 +200,11 @@ export async function Footer({ socialLinks: propSocialLinks, logoUrl, email, pho
           </div>
 
           {/* Contact Info */}
-          <div className="text-center sm:text-left">
+          <div className="text-center md:text-left">
             <h4 className="mb-4 text-xs font-bold uppercase tracking-widest text-brand-yellow">
               Contact Us
             </h4>
-            <ul className="space-y-3 text-sm text-neutral-300 max-w-sm mx-auto sm:mx-0">
+            <ul className="space-y-3 text-sm text-neutral-300 max-w-sm mx-auto md:mx-0">
               <li className="flex items-start justify-center gap-3 sm:justify-start">
                 <div className="p-2 rounded-lg bg-white/5 border border-white/10 text-brand-red shrink-0 mt-0.5">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">

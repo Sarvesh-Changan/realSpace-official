@@ -93,13 +93,13 @@ export const TopBar: React.FC<TopBarProps> = ({ shellProps, onOpenConsultation }
             <Image
               src={shellProps.navbarLogoUrl || "/arnav/images/logo/rera-logo.png"}
               alt="REALSPACE logo"
-              width={220}
-              height={36}
+              width={202}
+              height={44}
               unoptimized
               onError={(event) => {
                 event.currentTarget.src = "/arnav/images/logo/rera-logo.png";
               }}
-              className="h-[44px] w-[145.2px] object-contain sm:w-[189.2px] lg:w-[202.4px]"
+              className="h-[44px] w-[145.2px] object-fill sm:w-[189.2px] lg:w-[202.4px]"
             />
           </Link>
 

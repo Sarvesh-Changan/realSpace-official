@@ -65,6 +65,12 @@ export async function sendLeadNotification(
     }
 
     const selections = (lead.selections as Record<string, unknown>) || {};
+    const serviceTypeLabel =
+      selections.serviceType === "TURNKEY"
+        ? "Turnkey Solutions"
+        : selections.serviceType === "CONSULTANCY"
+          ? "Consultancy Solutions"
+          : null;
 
     const roomType = selections.bhkType || "Not specified";
 
@@ -108,7 +114,9 @@ ${lead.requirements || "None"}
     await transporter.sendMail({
       from: fromAddress,
       to: adminEmail,
-      subject: `New Lead: ${lead.name}`,
+      subject: serviceTypeLabel
+        ? `New Lead [${serviceTypeLabel}]: ${lead.name}`
+        : `New Lead: ${lead.name}`,
       text: bodyText,
     });
 

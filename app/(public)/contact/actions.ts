@@ -5,6 +5,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { headers } from "next/headers";
 import { contactFormSchema } from "./schema";
 import { sendLeadNotification } from "@/lib/email";
+import { sendMainLeadWhatsAppNotification } from "@/lib/whatsapp";
 
 export async function submitContactForm(data: unknown) {
   // 1. Zod input validation
@@ -64,6 +65,8 @@ export async function submitContactForm(data: unknown) {
         emailErr
       );
     }
+
+    await sendMainLeadWhatsAppNotification(lead);
 
     return { success: true };
   } catch (error) {

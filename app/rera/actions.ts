@@ -198,8 +198,7 @@ export async function submitReraEnquiry(
       }
     }
 
-    // The WhatsApp recipient is managed in RERA admin settings. A failed or
-    // unconfigured WhatsApp channel must not undo the saved enquiry/email.
+    // A failed or unconfigured WhatsApp channel must not undo the saved enquiry/email.
     await sendReraWhatsAppNotification({
       name: enquiry.name,
       phone: enquiry.phone,

@@ -6,6 +6,7 @@ import { checkRateLimit } from '@/lib/rate-limit';
 import { headers } from 'next/headers';
 import { LeadSource, LeadStatus, PricingTier } from '@prisma/client';
 import { sendLeadNotification } from '@/lib/email';
+import { sendMainLeadWhatsAppNotification } from '@/lib/whatsapp';
 
 const ROOM_MAP = [
   { key: 'kitchens', groupKeys: ['kitchen'], fallbackLabel: 'Kitchens' },
@@ -264,6 +265,8 @@ export async function submitQuoteAction(rawInput: unknown): Promise<QuoteActionR
         console.error('Failed to send lead notification email for commercial quote submission:', emailErr);
       }
 
+      await sendMainLeadWhatsAppNotification(lead);
+
       return {
         success: true,
         data: {
@@ -367,6 +370,8 @@ export async function submitQuoteAction(rawInput: unknown): Promise<QuoteActionR
     } catch (emailErr) {
       console.error('Failed to send lead notification email for quote submission:', emailErr);
     }
+
+    await sendMainLeadWhatsAppNotification(lead);
 
     return {
       success: true,

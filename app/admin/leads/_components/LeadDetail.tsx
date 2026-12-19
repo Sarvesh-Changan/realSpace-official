@@ -76,6 +76,12 @@ export function LeadDetail({ lead, onClose, onNotesUpdated }: { lead: LeadData, 
               Commercial Space Qualification Details
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              {Boolean(parsed.serviceTypeLabel) && (
+                <div>
+                  <span className="block text-neutral-500 text-xs font-medium uppercase tracking-wide">Service Type</span>
+                  <span className="font-semibold text-neutral-900">{String(parsed.serviceTypeLabel)}</span>
+                </div>
+              )}
               <div>
                 <span className="block text-neutral-500 text-xs font-medium uppercase tracking-wide">Property Type</span>
                 <span className="font-semibold text-neutral-900">{String(parsed.bhkType || "Commercial & Others")}</span>

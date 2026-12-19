@@ -22,22 +22,33 @@ export function PricingTabsClient({
   initialDefaults,
   componentPricing,
 }: PricingTabsClientProps) {
-  const [activeTab, setActiveTab] = useState<"matrix" | "defaults">("matrix");
+  const [activeTab, setActiveTab] = useState<"turnkey" | "consultancy" | "defaults">("turnkey");
 
   return (
     <div className="space-y-6">
       {/* Tab Navigation */}
       <div className="flex items-center gap-2 border-b border-[#E8E2DA] pb-1">
         <button
-          onClick={() => setActiveTab("matrix")}
+          onClick={() => setActiveTab("turnkey")}
           className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
-            activeTab === "matrix"
+            activeTab === "turnkey"
               ? "border-[#C8A96A] text-[#1C1C1C]"
               : "border-transparent text-[#6D6A66] hover:text-[#1C1C1C]"
           }`}
         >
           <LayoutGrid className="w-4 h-4" />
-          Component Tier Matrix
+          Turnkey Pricing
+        </button>
+        <button
+          onClick={() => setActiveTab("consultancy")}
+          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
+            activeTab === "consultancy"
+              ? "border-[#C8A96A] text-[#1C1C1C]"
+              : "border-transparent text-[#6D6A66] hover:text-[#1C1C1C]"
+          }`}
+        >
+          <LayoutGrid className="w-4 h-4" />
+          Consultancy Pricing
         </button>
         <button
           onClick={() => setActiveTab("defaults")}
@@ -53,8 +64,12 @@ export function PricingTabsClient({
       </div>
 
       {/* Tab Contents */}
-      {activeTab === "matrix" && (
-        <ComponentPricingMatrixEditor initialPricing={componentPricing} />
+      {activeTab === "turnkey" && (
+        <ComponentPricingMatrixEditor serviceType="TURNKEY" initialPricing={componentPricing} />
+      )}
+
+      {activeTab === "consultancy" && (
+        <ComponentPricingMatrixEditor serviceType="CONSULTANCY" initialPricing={componentPricing} />
       )}
 
       {activeTab === "defaults" && (

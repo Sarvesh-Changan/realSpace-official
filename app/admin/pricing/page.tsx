@@ -3,6 +3,19 @@ import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { PricingTabsClient } from "./_components/PricingTabsClient";
 
+const componentKeys = ["kitchen", "living_room", "bedroom", "bathroom"] as const;
+type ComponentKey = (typeof componentKeys)[number];
+const tierKeys = ["STANDARD", "PREMIUM", "LUXURY"] as const;
+type TierKey = (typeof tierKeys)[number];
+
+function isComponentKey(value: string): value is ComponentKey {
+  return componentKeys.some((key) => key === value);
+}
+
+function isTierKey(value: string): value is TierKey {
+  return tierKeys.some((key) => key === value);
+}
+
 export default async function AdminPricingPage() {
   const session = await auth();
   if (!session?.user) {
@@ -19,13 +32,13 @@ export default async function AdminPricingPage() {
   ]);
 
   const bhkOptions = rawBhkOptions
-    .filter((bhk: any) => bhk.label !== "Commercial & Others")
-    .map((bhk: any) => ({
+    .filter((bhk) => bhk.label !== "Commercial & Others")
+    .map((bhk) => ({
       id: bhk.id,
       label: bhk.label,
     }));
 
-  const initialDefaults = rawDefaults.map((d: any) => ({
+  const initialDefaults = rawDefaults.map((d) => ({
     id: d.id,
     bhkOptionId: d.bhkOptionId,
     roomGroupKey: d.roomGroupKey,
@@ -35,13 +48,16 @@ export default async function AdminPricingPage() {
     isFixedFloor: d.isFixedFloor,
   }));
 
-  const componentPricing = rawComponentPricing.map((cp: any) => ({
-    id: cp.id,
-    componentKey: cp.componentKey,
-    tier: cp.tier,
-    pricePerUnit: Number(cp.pricePerUnit),
-    isActive: cp.isActive,
-  }));
+  const componentPricing = rawComponentPricing
+    .filter((cp) => isComponentKey(cp.componentKey) && isTierKey(cp.tier))
+    .map((cp) => ({
+      id: cp.id,
+      serviceType: cp.serviceType === "CONSULTANCY" ? "CONSULTANCY" as const : "TURNKEY" as const,
+      componentKey: cp.componentKey as ComponentKey,
+      tier: cp.tier as TierKey,
+      pricePerUnit: Number(cp.pricePerUnit),
+      isActive: cp.isActive,
+    }));
 
   return (
     <div className="space-y-6">

@@ -12,6 +12,12 @@ export interface ActiveRoomType {
 }
 
 export interface QuoteState {
+  serviceType: 'TURNKEY' | 'CONSULTANCY' | '';
+  isCommercialFlow?: boolean;
+  businessType?: string;
+  approxAreaSqft?: number;
+  description?: string;
+  budgetRangeLabel?: string;
   bhkType: string;
   rooms: Record<string, number>;
   roomConstraints?: Record<string, RoomConstraint>;
@@ -25,7 +31,9 @@ export interface QuoteState {
     name: string;
     phone: string;
     email: string;
-    location: string;
+    region: string;
+    city: string;
+    locality: string;
     requirements: string;
     verifiedToken?: string;
     websiteUrl?: string; // Honeypot field
@@ -39,8 +47,8 @@ export interface QuoteBreakdownItem {
 
 export interface QuoteCalculationResult {
   estimatedBudget?: number | null;
-  estimatedBudgetLow: number;
-  estimatedBudgetHigh: number;
+  estimatedBudgetLow: number | null;
+  estimatedBudgetHigh: number | null;
   breakdown: QuoteBreakdownItem[];
   leadId?: string;
 }

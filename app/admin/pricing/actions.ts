@@ -67,8 +67,9 @@ export async function upsertBhkRoomDefaults(
 
 export async function updateComponentPricingMatrix(
   items: Array<{
+    serviceType: "TURNKEY" | "CONSULTANCY";
     componentKey: "kitchen" | "living_room" | "bedroom" | "bathroom";
-    tier: "BUDGET" | "STANDARD" | "PREMIUM" | "LUXURY";
+    tier: "STANDARD" | "PREMIUM" | "LUXURY";
     pricePerUnit: number;
     isActive: boolean;
   }>
@@ -91,12 +92,14 @@ export async function updateComponentPricingMatrix(
       validatedItems.map((item) =>
         prisma.componentPricing.upsert({
           where: {
-            componentKey_tier: {
+            serviceType_componentKey_tier: {
+              serviceType: item.serviceType,
               componentKey: item.componentKey,
               tier: item.tier,
             },
           },
           create: {
+            serviceType: item.serviceType,
             componentKey: item.componentKey,
             tier: item.tier,
             pricePerUnit: item.pricePerUnit,

@@ -4,7 +4,7 @@ import React, { useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowLeft, Save, Calculator, Mail, MessageCircle, AlertCircle, CheckCircle2 } from "lucide-react";
 import { updateLeadStatus, updateLeadNotes, updateLeadContact } from "../actions";
-import type { LeadSource, LeadStatus } from "@prisma/client";
+import type { LeadSource, LeadStatus, Prisma } from "@prisma/client";
 
 export type LeadDetailData = {
   id: string;
@@ -14,7 +14,7 @@ export type LeadDetailData = {
   location: string | null;
   requirements: string | null;
   source: LeadSource;
-  selections: any | null;
+  selections: Prisma.JsonValue | null;
   estimatedBudget?: number | null;
   estimatedBudgetLow: number | null;
   estimatedBudgetHigh: number | null;
@@ -22,6 +22,12 @@ export type LeadDetailData = {
   notes: string | null;
   createdAt: Date;
 };
+
+function getSelectionsObject(selections: Prisma.JsonValue | null): Prisma.JsonObject | null {
+  return selections && typeof selections === "object" && !Array.isArray(selections)
+    ? selections
+    : null;
+}
 
 export function LeadDetailClient({ lead }: { lead: LeadDetailData }) {
   const [status, setStatus] = useState<LeadStatus>(lead.status);
@@ -32,6 +38,7 @@ export function LeadDetailClient({ lead }: { lead: LeadDetailData }) {
   const [isSavingNotes, setIsSavingNotes] = useState(false);
   const [isSavingContact, setIsSavingContact] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const selectionsObject = getSelectionsObject(lead.selections);
 
   const handleStatusChange = async (newStatus: LeadStatus) => {
     setStatus(newStatus);
@@ -172,6 +179,12 @@ export function LeadDetailClient({ lead }: { lead: LeadDetailData }) {
               Commercial Space Qualification Details
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm">
+              {Boolean(parsed.serviceTypeLabel) && (
+                <div className="flex flex-col py-2 border-b border-amber-200/60">
+                  <span className="text-neutral-500 text-xs font-medium uppercase tracking-wide mb-1">Service Type</span>
+                  <span className="font-semibold text-neutral-900">{String(parsed.serviceTypeLabel)}</span>
+                </div>
+              )}
               <div className="flex flex-col py-2 border-b border-amber-200/60">
                 <span className="text-neutral-500 text-xs font-medium uppercase tracking-wide mb-1">
                   Property Type
@@ -401,7 +414,7 @@ export function LeadDetailClient({ lead }: { lead: LeadDetailData }) {
                 <div>
                   <span className="block text-neutral-500 text-xs mb-1">Estimated Budget</span>
                   <span className="font-medium text-neutral-900">
-                    {lead.selections?.flowType === "commercial" || lead.selections?.bhkType === "Commercial & Others" ? (
+                    {selectionsObject?.flowType === "commercial" || selectionsObject?.bhkType === "Commercial & Others" ? (
                       <span className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded inline-block">
                         Custom quote — see details
                       </span>

@@ -26,8 +26,9 @@ export const bhkRoomDefaultsSchema = z.object({
 export type BhkRoomDefaultsInput = z.infer<typeof bhkRoomDefaultsSchema>;
 
 export const componentPricingItemSchema = z.object({
+  serviceType: z.enum(["TURNKEY", "CONSULTANCY"]),
   componentKey: z.enum(["kitchen", "living_room", "bedroom", "bathroom"]),
-  tier: z.enum(["BUDGET", "STANDARD", "PREMIUM", "LUXURY"]),
+  tier: z.enum(["STANDARD", "PREMIUM", "LUXURY"]),
   pricePerUnit: z.coerce.number().min(0, "Price must be a positive number"),
   isActive: z.boolean().default(true),
 });

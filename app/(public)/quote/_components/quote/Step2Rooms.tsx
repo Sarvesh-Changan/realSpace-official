@@ -39,17 +39,17 @@ const commercialSchema = z.object({
 
 export default function Step2Rooms({ state, updateState, activeRoomTypes = [] }: Props) {
   const isCommercialFlow =
-    (state as any).isCommercialFlow ?? (state.bhkType === 'Commercial & Others');
+    state.isCommercialFlow ?? (state.bhkType === 'Commercial & Others');
 
   if (isCommercialFlow) {
-    const businessType = (state as any).businessType || '';
-    const rawArea = (state as any).approxAreaSqft;
+    const businessType = state.businessType || '';
+    const rawArea = state.approxAreaSqft;
     const approxAreaSqft =
-      rawArea !== undefined && rawArea !== null && rawArea !== '' && !isNaN(Number(rawArea))
+      rawArea != null && !isNaN(Number(rawArea))
         ? Number(rawArea)
         : undefined;
-    const description = state.spaceDescription || (state as any).description || '';
-    const budgetRangeLabel = (state as any).budgetRangeLabel || '';
+    const description = state.spaceDescription || state.description || '';
+    const budgetRangeLabel = state.budgetRangeLabel || '';
 
     const validationResult = commercialSchema.safeParse({
       businessType,
@@ -67,7 +67,7 @@ export default function Step2Rooms({ state, updateState, activeRoomTypes = [] }:
       });
     }
 
-    const handleFieldChange = (field: string, value: any) => {
+    const handleFieldChange = (field: string, value: string) => {
       const newBusinessType = field === 'businessType' ? value : businessType;
       const newRawArea = field === 'approxAreaSqft' ? value : rawArea;
       const newApproxAreaSqft =
@@ -90,7 +90,7 @@ export default function Step2Rooms({ state, updateState, activeRoomTypes = [] }:
         description: newDescription,
         spaceDescription: check.success ? newDescription : '',
         budgetRangeLabel: newBudgetRangeLabel,
-      } as Partial<QuoteState>);
+      });
     };
 
     return (
@@ -142,7 +142,7 @@ export default function Step2Rooms({ state, updateState, activeRoomTypes = [] }:
               placeholder="e.g. 1500"
               className="w-full p-3.5 border border-[#E8E2DA] rounded-xl text-sm text-[#1C1C1C] focus:outline-none focus:ring-2 focus:ring-[#C8A96A] bg-white"
             />
-            {errors.approxAreaSqft && rawArea !== undefined && rawArea !== '' && (
+            {errors.approxAreaSqft && rawArea != null && (
               <p className="text-xs text-red-500 font-medium">{errors.approxAreaSqft}</p>
             )}
           </div>

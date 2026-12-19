@@ -10,8 +10,10 @@ import Step2Rooms from './Step2Rooms';
 import Step3Package from './Step3Package';
 import Step4Quote from './Step4Quote';
 import { submitQuoteAction, getActiveRoomTypesAction } from '@/app/(public)/quote/actions';
+import { formatReraEnquiryLocation } from '@/lib/rera/locations';
 
 const STEPS = [
+  'SERVICE TYPE',
   'BHK TYPE',
   'ROOMS TO DESIGN',
   'PACKAGE',
@@ -19,11 +21,12 @@ const STEPS = [
 ];
 
 const INITIAL_STATE: QuoteState = {
+  serviceType: '',
   bhkType: '',
   rooms: {},
   requirements: { interior: false, exterior: false },
   packageTier: '',
-  contact: { name: '', phone: '', email: '', location: '', requirements: '', verifiedToken: '', websiteUrl: '' }
+  contact: { name: '', phone: '', email: '', region: '', city: '', locality: '', requirements: '', verifiedToken: '', websiteUrl: '' }
 };
 
 export default function QuoteCalculator() {
@@ -51,18 +54,19 @@ export default function QuoteCalculator() {
   };
 
   const validateStep = (step: number) => {
-    if (step === 1) return !!state.bhkType;
-    if (step === 2) {
+    if (step === 1) return !!state.serviceType;
+    if (step === 2) return !!state.bhkType;
+    if (step === 3) {
       const hasRooms = Object.values(state.rooms).some(val => val > 0);
       const hasSpaceDesc = !!state.spaceDescription?.trim();
       return hasRooms || hasSpaceDesc;
     }
-    if (step === 3) return !!state.packageTier;
+    if (step === 4) return !!state.packageTier;
     return true;
   };
 
   const nextStep = () => {
-    if (currentStep < 4 && validateStep(currentStep)) {
+    if (currentStep < STEPS.length && validateStep(currentStep)) {
       setDirection(1);
       setCurrentStep(prev => prev + 1);
     }
@@ -86,7 +90,7 @@ export default function QuoteCalculator() {
         return;
       }
       if (res.data) {
-        setCalculationResult(res.data as any);
+        setCalculationResult(res.data);
       }
       setIsSubmitted(true);
     } catch (err) {
@@ -117,8 +121,7 @@ export default function QuoteCalculator() {
   };
 
   if (isSubmitted) {
-    const isCommercial =
-      (state as any).isCommercialFlow ?? (state.bhkType === 'Commercial & Others');
+    const isCommercial = state.isCommercialFlow ?? (state.bhkType === 'Commercial & Others');
 
     const hasValidEstimate =
       (calculationResult?.estimatedBudget != null ||
@@ -139,6 +142,12 @@ export default function QuoteCalculator() {
             ? 'Here is your real-time calculated estimate based on active database pricing.'
             : 'Our team will review your requirements and follow up with a detailed, custom quote within 24–48 hours.'}
         </p>
+        <p className="mb-5 text-sm text-[#6D6A66]">
+          Service: <span className="font-semibold text-[#1C1C1C]">{state.serviceType === 'TURNKEY' ? 'Turnkey Solutions' : 'Consultancy Solutions — PMC'}</span>
+          {formatReraEnquiryLocation(state.contact.region, state.contact.city, state.contact.locality) && (
+            <> <span aria-hidden="true">·</span> Location: <span className="font-semibold text-[#1C1C1C]">{formatReraEnquiryLocation(state.contact.region, state.contact.city, state.contact.locality)}</span></>
+          )}
+        </p>
 
         {hasValidEstimate && calculationResult ? (
           <div className="max-w-2xl mx-auto bg-[#F8F5F1] p-4 sm:p-6 md:p-8 rounded-xl sm:rounded-2xl border border-[#E8E2DA] text-left mb-6 sm:mb-8 space-y-4 sm:space-y-6">
@@ -147,7 +156,7 @@ export default function QuoteCalculator() {
               <div className="text-2xl sm:text-3xl md:text-4xl font-serif text-[#1C1C1C]">
                 {calculationResult.estimatedBudget != null
                   ? formatCurrency(calculationResult.estimatedBudget)
-                  : `${formatCurrency(calculationResult.estimatedBudgetLow!)} – ${formatCurrency(calculationResult.estimatedBudgetHigh!)}`}
+                  : `${formatCurrency(calculationResult.estimatedBudgetLow ?? 0)} – ${formatCurrency(calculationResult.estimatedBudgetHigh ?? 0)}`}
               </div>
             </div>
 
@@ -173,29 +182,29 @@ export default function QuoteCalculator() {
                 <span className="text-[#6D6A66]">Property Type</span>
                 <span className="font-semibold text-right">{state.bhkType}</span>
               </div>
-              {(state as any).businessType && (
+              {state.businessType && (
                 <div className="flex justify-between border-b border-[#E8E2DA] pb-2 gap-2">
                   <span className="text-[#6D6A66]">Business / Space Type</span>
-                  <span className="font-semibold text-right">{(state as any).businessType}</span>
+                  <span className="font-semibold text-right">{state.businessType}</span>
                 </div>
               )}
-              {(state as any).approxAreaSqft && (
+              {state.approxAreaSqft && (
                 <div className="flex justify-between border-b border-[#E8E2DA] pb-2 gap-2">
                   <span className="text-[#6D6A66]">Approximate Area</span>
-                  <span className="font-semibold text-right">{(state as any).approxAreaSqft} sq ft</span>
+                  <span className="font-semibold text-right">{state.approxAreaSqft} sq ft</span>
                 </div>
               )}
-              {(state as any).budgetRangeLabel && (
+              {state.budgetRangeLabel && (
                 <div className="flex justify-between border-b border-[#E8E2DA] pb-2 gap-2">
                   <span className="text-[#6D6A66]">Rough Budget Range</span>
-                  <span className="font-semibold text-right">{(state as any).budgetRangeLabel}</span>
+                  <span className="font-semibold text-right">{state.budgetRangeLabel}</span>
                 </div>
               )}
-              {(state.spaceDescription || (state as any).description) && (
+              {(state.spaceDescription || state.description) && (
                 <div className="pt-1">
                   <span className="text-[#6D6A66] block mb-1">Description</span>
                   <p className="font-medium text-[#1C1C1C] whitespace-pre-wrap">
-                    {state.spaceDescription || (state as any).description}
+                    {state.spaceDescription || state.description}
                   </p>
                 </div>
               )}
@@ -282,22 +291,50 @@ export default function QuoteCalculator() {
               transition={{ duration: 0.3, ease: "easeInOut" }}
               className="w-full"
             >
-              {currentStep === 1 && (
+      {currentStep === 1 && (
+        <div className="space-y-6">
+          <div className="text-center">
+            <h2 className="text-xl sm:text-2xl font-serif text-[#1C1C1C] mb-2">Choose your service</h2>
+            <p className="text-sm sm:text-base text-[#6D6A66]">Select the type of support you need for your project.</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
+            {([
+              { id: 'TURNKEY', title: 'Turnkey Solutions', description: 'Materials, labour charges, and consultancy services' },
+              { id: 'CONSULTANCY', title: 'Consultancy Solutions', description: 'PMC (Project Management Consultancy)' },
+            ] as const).map((service) => (
+              <button
+                key={service.id}
+                type="button"
+                onClick={() => updateState({ serviceType: service.id })}
+                aria-pressed={state.serviceType === service.id}
+                className={clsx(
+                  'min-h-32 rounded-xl border-2 p-5 text-left transition-all cursor-pointer',
+                  state.serviceType === service.id ? 'border-[#C8A96A] bg-[#C8A96A]/5' : 'border-[#E8E2DA] hover:border-[#C8A96A]/50'
+                )}
+              >
+                <span className="block text-lg font-semibold text-[#1C1C1C]">{service.title}</span>
+                <span className="mt-2 block text-sm text-[#6D6A66]">{service.description}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {currentStep === 2 && (
                 <Step1BHK
                   state={state}
                   updateState={updateState}
                   activeRoomTypes={activeRoomTypes}
                 />
               )}
-              {currentStep === 2 && (
+      {currentStep === 3 && (
                 <Step2Rooms
                   state={state}
                   updateState={updateState}
                   activeRoomTypes={activeRoomTypes}
                 />
               )}
-              {currentStep === 3 && <Step3Package state={state} updateState={updateState} />}
-              {currentStep === 4 && (
+      {currentStep === 4 && <Step3Package state={state} updateState={updateState} />}
+      {currentStep === 5 && (
                 <Step4Quote
                   state={state}
                   updateState={updateState}
@@ -325,7 +362,7 @@ export default function QuoteCalculator() {
             Back
           </button>
 
-          {currentStep < 4 && (
+          {currentStep < STEPS.length && (
             <button
               type="button"
               onClick={nextStep}

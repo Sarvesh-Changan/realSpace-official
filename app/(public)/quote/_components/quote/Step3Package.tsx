@@ -9,7 +9,6 @@ interface Props {
 }
 
 const PACKAGES = [
-  { id: 'Budget', label: 'Budget', desc: 'Essential materials, maximum cost-efficiency.' },
   { id: 'Standard', label: 'Standard', desc: 'Essential materials, cost-effective finish.' },
   { id: 'Premium', label: 'Premium', desc: 'Premium quality material, balance luxury.' },
   { id: 'Luxury', label: 'Luxury', desc: 'High Quality materials, high-end finish.' }
@@ -17,7 +16,7 @@ const PACKAGES = [
 
 export default function Step3Package({ state, updateState }: Props) {
   const isCommercialFlow =
-    (state as any).isCommercialFlow ?? (state.bhkType === 'Commercial & Others');
+    state.isCommercialFlow ?? (state.bhkType === 'Commercial & Others');
 
   useEffect(() => {
     if (isCommercialFlow) {

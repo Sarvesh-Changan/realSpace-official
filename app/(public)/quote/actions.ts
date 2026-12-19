@@ -4,9 +4,10 @@ import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { headers } from 'next/headers';
-import { LeadSource, LeadStatus, PricingTier } from '@prisma/client';
+import { LeadSource, LeadStatus } from '@prisma/client';
 import { sendLeadNotification } from '@/lib/email';
 import { sendMainLeadWhatsAppNotification } from '@/lib/whatsapp';
+import { formatReraEnquiryLocation } from '@/lib/rera/locations';
 
 const ROOM_MAP = [
   { key: 'kitchens', groupKeys: ['kitchen'], fallbackLabel: 'Kitchens' },
@@ -105,6 +106,7 @@ export async function getBhkRoomDefaultsAction(bhkLabel: string) {
 }
 
 const quoteSelectionSchema = z.object({
+  serviceType: z.enum(['TURNKEY', 'CONSULTANCY']),
   bhkType: z.string().min(1, 'BHK type is required'),
   isCommercialFlow: z.boolean().optional(),
   businessType: z.string().optional(),
@@ -122,14 +124,15 @@ const quoteSelectionSchema = z.object({
     name: z.string().min(1, 'Name is required'),
     phone: z.string().min(5, 'Phone number is required'),
     email: z.string().optional().or(z.literal('')),
+    region: z.string().optional().or(z.literal('')),
+    city: z.string().optional().or(z.literal('')),
+    locality: z.string().optional().or(z.literal('')),
     location: z.string().optional().or(z.literal('')),
     requirements: z.string().optional().or(z.literal('')),
     verifiedToken: z.string().optional().or(z.literal('')),
     websiteUrl: z.string().optional(), // Honeypot field
   }),
 });
-
-type QuoteSelectionInput = z.infer<typeof quoteSelectionSchema>;
 
 type QuoteActionResult = {
   success: boolean;
@@ -171,6 +174,11 @@ export async function submitQuoteAction(rawInput: unknown): Promise<QuoteActionR
     }
 
     const input = validation.data;
+    const formattedLocation = formatReraEnquiryLocation(
+      input.contact.region || '',
+      input.contact.city || '',
+      input.contact.locality || ''
+    ) || input.contact.location?.trim() || '';
 
     // 3. Honeypot check for bot submissions
     if (input.contact.websiteUrl && input.contact.websiteUrl.trim() !== '') {
@@ -219,6 +227,10 @@ export async function submitQuoteAction(rawInput: unknown): Promise<QuoteActionR
     const isCommercial =
       input.isCommercialFlow === true || input.bhkType === 'Commercial & Others';
 
+    if (!isCommercial && !['Standard', 'Premium', 'Luxury'].includes(input.packageTier)) {
+      return { success: false, error: 'Select a valid material package.' };
+    }
+
     if (isCommercial) {
       const spaceDesc = input.description || input.spaceDescription || null;
       const requirementsText = [
@@ -229,6 +241,8 @@ export async function submitQuoteAction(rawInput: unknown): Promise<QuoteActionR
         .join('\n');
 
       const selections = {
+        serviceType: input.serviceType,
+        serviceTypeLabel: input.serviceType === 'TURNKEY' ? 'Turnkey Solutions' : 'Consultancy Solutions — PMC',
         flowType: 'commercial',
         bhkType: input.bhkType,
         businessType: input.businessType || null,
@@ -243,7 +257,7 @@ export async function submitQuoteAction(rawInput: unknown): Promise<QuoteActionR
             name: input.contact.name,
             phone: input.contact.phone,
             email: submittedEmail,
-            location: input.contact.location && input.contact.location.trim() !== '' ? input.contact.location : null,
+            location: formattedLocation || null,
             requirements: requirementsText || null,
             source: LeadSource.QUOTE_CALCULATOR,
             selections,
@@ -280,15 +294,16 @@ export async function submitQuoteAction(rawInput: unknown): Promise<QuoteActionR
     }
 
     // 6. Residential Flow: Per-component per-tier pricing via ComponentPricing
-    const rawTier = (input.packageTier || 'STANDARD').trim().toUpperCase();
-    const selectedTier: PricingTier =
-      rawTier.includes('BUDGET') ? 'BUDGET' :
-      rawTier.includes('PREMIUM') ? 'PREMIUM' :
-      rawTier.includes('LUXURY') ? 'LUXURY' : 'STANDARD';
+    const selectedTier = input.packageTier === 'Standard'
+      ? 'STANDARD'
+      : input.packageTier === 'Premium'
+        ? 'PREMIUM'
+        : 'LUXURY';
 
     const componentPricings = prisma.componentPricing
       ? await prisma.componentPricing.findMany({
           where: {
+            serviceType: input.serviceType,
             tier: selectedTier,
             isActive: true,
           },
@@ -298,10 +313,7 @@ export async function submitQuoteAction(rawInput: unknown): Promise<QuoteActionR
     let totalBase = 0;
     const breakdown: Array<{ label: string; amount: number }> = [];
 
-    const tierDisplayLabel =
-      selectedTier === 'BUDGET' ? 'Budget' :
-      selectedTier === 'PREMIUM' ? 'Premium' :
-      selectedTier === 'LUXURY' ? 'Luxury' : 'Standard';
+    const tierDisplayLabel = input.packageTier;
 
     // Calculate cost for each of the 4 room components
     for (const comp of COMPONENT_MAPPING) {
@@ -341,10 +353,12 @@ export async function submitQuoteAction(rawInput: unknown): Promise<QuoteActionR
           name: input.contact.name,
           phone: input.contact.phone,
           email: submittedEmail,
-          location: input.contact.location && input.contact.location.trim() !== '' ? input.contact.location : null,
+          location: formattedLocation || null,
           requirements: requirementsText || null,
           source: LeadSource.QUOTE_CALCULATOR,
           selections: {
+            serviceType: input.serviceType,
+            serviceTypeLabel: input.serviceType === 'TURNKEY' ? 'Turnkey Solutions' : 'Consultancy Solutions — PMC',
             bhkType: input.bhkType,
             rooms: input.rooms,
             spaceDescription: input.spaceDescription,

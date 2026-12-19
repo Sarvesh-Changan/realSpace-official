@@ -37,7 +37,7 @@ export default function Step1BHK({ state, updateState, activeRoomTypes = [] }: P
         isCommercialFlow: true,
         rooms: {},
         roomConstraints: {},
-      } as Partial<QuoteState>);
+      });
       return;
     }
 
@@ -77,7 +77,7 @@ export default function Step1BHK({ state, updateState, activeRoomTypes = [] }: P
         isCommercialFlow: false,
         rooms: newRooms,
         roomConstraints: newConstraints,
-      } as Partial<QuoteState>);
+      });
     } catch (err) {
       console.error('Failed to fetch BHK defaults:', err);
     } finally {

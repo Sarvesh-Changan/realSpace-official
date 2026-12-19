@@ -9,10 +9,12 @@ import { updateComponentPricingMatrix } from "../actions";
 
 // --- Types & Constants ---
 export type ComponentKey = "kitchen" | "living_room" | "bedroom" | "bathroom";
-export type TierKey = "BUDGET" | "STANDARD" | "PREMIUM" | "LUXURY";
+export type TierKey = "STANDARD" | "PREMIUM" | "LUXURY";
+export type PricingServiceType = "TURNKEY" | "CONSULTANCY";
 
 export interface ComponentPricingRecord {
   id?: string;
+  serviceType: PricingServiceType;
   componentKey: ComponentKey;
   tier: TierKey;
   pricePerUnit: number;
@@ -27,7 +29,6 @@ export const COMPONENTS: { key: ComponentKey; label: string; Icon: React.FC<{ cl
 ];
 
 export const TIERS: { key: TierKey; label: string; badgeColor: string }[] = [
-  { key: "BUDGET", label: "Budget", badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200" },
   { key: "STANDARD", label: "Standard", badgeColor: "bg-blue-50 text-blue-700 border-blue-200" },
   { key: "PREMIUM", label: "Premium", badgeColor: "bg-amber-50 text-amber-700 border-amber-200" },
   { key: "LUXURY", label: "Luxury", badgeColor: "bg-purple-50 text-purple-700 border-purple-200" },
@@ -35,8 +36,9 @@ export const TIERS: { key: TierKey; label: string; badgeColor: string }[] = [
 
 // --- Zod Validation Schema ---
 export const componentPricingItemSchema = z.object({
+  serviceType: z.enum(["TURNKEY", "CONSULTANCY"]),
   componentKey: z.enum(["kitchen", "living_room", "bedroom", "bathroom"]),
-  tier: z.enum(["BUDGET", "STANDARD", "PREMIUM", "LUXURY"]),
+  tier: z.enum(["STANDARD", "PREMIUM", "LUXURY"]),
   pricePerUnit: z.coerce.number().min(0, "Price must be a positive number"),
   isActive: z.boolean().default(true),
 });
@@ -48,10 +50,11 @@ export const componentPricingMatrixSchema = z.object({
 export type ComponentPricingMatrixFormData = z.infer<typeof componentPricingMatrixSchema>;
 
 interface ComponentPricingMatrixEditorProps {
+  serviceType: PricingServiceType;
   initialPricing: ComponentPricingRecord[];
 }
 
-export function ComponentPricingMatrixEditor({ initialPricing }: ComponentPricingMatrixEditorProps) {
+export function ComponentPricingMatrixEditor({ serviceType, initialPricing }: ComponentPricingMatrixEditorProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -61,10 +64,11 @@ export function ComponentPricingMatrixEditor({ initialPricing }: ComponentPricin
   COMPONENTS.forEach((comp) => {
     TIERS.forEach((tier) => {
       const match = initialPricing.find(
-        (p) => p.componentKey === comp.key && p.tier === tier.key
+        (p) => p.serviceType === serviceType && p.componentKey === comp.key && p.tier === tier.key
       );
       defaultItems.push({
         id: match?.id,
+        serviceType,
         componentKey: comp.key,
         tier: tier.key,
         pricePerUnit: match ? Number(match.pricePerUnit) : 0,
@@ -124,8 +128,8 @@ export function ComponentPricingMatrixEditor({ initialPricing }: ComponentPricin
       } else {
         setServerError(res.error || "Failed to update pricing matrix.");
       }
-    } catch (err: any) {
-      console.error("Pricing matrix submit error:", err);
+    } catch (err: unknown) {
+      console.error("Pricing matrix submit error:", err instanceof Error ? err.message : "Unknown error");
       setServerError("An unexpected error occurred while saving pricing matrix.");
     } finally {
       setIsSubmitting(false);
@@ -138,7 +142,7 @@ export function ComponentPricingMatrixEditor({ initialPricing }: ComponentPricin
       <div className="bg-white border border-neutral-200 rounded-xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-neutral-900 flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-brand-red" /> Component Tier Pricing Matrix
+            <Sparkles className="w-5 h-5 text-brand-red" /> {serviceType === "TURNKEY" ? "Turnkey" : "Consultancy"} Component Tier Pricing Matrix
           </h2>
           <p className="text-xs sm:text-sm text-neutral-500 mt-1">
             Configure per-unit prices (₹) across components and material tiers.

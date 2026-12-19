@@ -1,7 +1,9 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { QuoteState } from './types';
 import { OtpVerification } from './OtpVerification';
 import { sendOtp as sendOtpAction, checkOtp as checkOtpAction } from '@/app/(public)/quote/otp-actions';
+import { LocationCascade } from '@/components/rera/LocationCascade';
+import { formatReraEnquiryLocation } from '@/lib/rera/locations';
 
 interface Props {
   state: QuoteState;
@@ -13,7 +15,7 @@ interface Props {
 
 export default function Step4Quote({ state, updateState, onSubmit, isSubmitting = false, error }: Props) {
   const isCommercialFlow =
-    (state as any).isCommercialFlow ?? (state.bhkType === 'Commercial & Others');
+    state.isCommercialFlow ?? (state.bhkType === 'Commercial & Others');
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -59,10 +61,10 @@ export default function Step4Quote({ state, updateState, onSubmit, isSubmitting 
     });
 
   const commercialData = {
-    businessType: (state as any).businessType,
-    approxAreaSqft: (state as any).approxAreaSqft,
-    description: state.spaceDescription || (state as any).description,
-    budgetRangeLabel: (state as any).budgetRangeLabel,
+    businessType: state.businessType,
+    approxAreaSqft: state.approxAreaSqft,
+    description: state.spaceDescription || state.description,
+    budgetRangeLabel: state.budgetRangeLabel,
   };
 
   return (
@@ -84,6 +86,12 @@ export default function Step4Quote({ state, updateState, onSubmit, isSubmitting 
               {isCommercialFlow ? 'Commercial Qualification Summary' : 'Selected Configuration'}
             </h3>
             <div className="space-y-2 text-xs sm:text-sm text-[#1C1C1C]">
+              {state.serviceType && (
+                <div className="flex justify-between border-b border-[#E8E2DA] pb-2 gap-2">
+                  <span className="text-[#6D6A66]">Service Type</span>
+                  <span className="font-semibold text-right">{state.serviceType === 'TURNKEY' ? 'Turnkey Solutions' : 'Consultancy Solutions — PMC'}</span>
+                </div>
+              )}
               {state.bhkType && (
                 <div className="flex justify-between border-b border-[#E8E2DA] pb-2 gap-2">
                   <span className="text-[#6D6A66]">Property Type</span>
@@ -214,15 +222,20 @@ export default function Step4Quote({ state, updateState, onSubmit, isSubmitting 
             </div>
           </div>
           <div>
-            <label className="block text-xs sm:text-sm font-medium text-[#1C1C1C] mb-1">Property Location</label>
-            <input
-              name="location"
-              value={state.contact.location}
-              onChange={handleInputChange}
-              type="text"
-              className="w-full min-h-[44px] px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-lg border border-[#E8E2DA] focus:border-[#C8A96A] focus:ring-1 focus:ring-[#C8A96A] outline-none transition-colors text-base sm:text-sm"
-              placeholder="e.g. Majiwada, Thane"
+            <div className="mb-1 text-xs sm:text-sm font-medium text-[#1C1C1C]">Property Location</div>
+            <LocationCascade
+              region={state.contact.region}
+              city={state.contact.city}
+              locality={state.contact.locality}
+              onRegionChange={(region) => updateState({ contact: { ...state.contact, region, city: '', locality: '' } })}
+              onCityChange={(city) => updateState({ contact: { ...state.contact, city, locality: '' } })}
+              onLocalityChange={(locality) => updateState({ contact: { ...state.contact, locality } })}
+              variant="form"
+              regionLabel="Region"
+              cityLabel="City"
+              localityLabel="Locality (optional)"
             />
+            <input type="hidden" name="location" value={formatReraEnquiryLocation(state.contact.region, state.contact.city, state.contact.locality)} readOnly />
           </div>
           <div>
             <label className="block text-xs sm:text-sm font-medium text-[#1C1C1C] mb-1">Specific Requirements</label>

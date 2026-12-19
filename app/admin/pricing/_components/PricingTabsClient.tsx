@@ -37,7 +37,7 @@ export function PricingTabsClient({
           }`}
         >
           <LayoutGrid className="w-4 h-4" />
-          Turnkey Pricing
+          Turnkey Solutions Pricing
         </button>
         <button
           onClick={() => setActiveTab("consultancy")}
@@ -48,7 +48,7 @@ export function PricingTabsClient({
           }`}
         >
           <LayoutGrid className="w-4 h-4" />
-          Consultancy Pricing
+          Consultancy Solutions Pricing
         </button>
         <button
           onClick={() => setActiveTab("defaults")}

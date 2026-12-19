@@ -39,7 +39,7 @@ export const componentPricingItemSchema = z.object({
   serviceType: z.enum(["TURNKEY", "CONSULTANCY"]),
   componentKey: z.enum(["kitchen", "living_room", "bedroom", "bathroom"]),
   tier: z.enum(["STANDARD", "PREMIUM", "LUXURY"]),
-  pricePerUnit: z.coerce.number().min(0, "Price must be a positive number"),
+  pricePerUnit: z.coerce.number().min(0, "Price cannot be negative"),
   isActive: z.boolean().default(true),
 });
 
